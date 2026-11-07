@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex, nofollow">
+        <title>Portfolio Admin</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <link rel="stylesheet" href="admin.css">
+    </head>
+
+    <body>
+        <!-- Sign in -->
+        <main id="login-view" class="login-view">
+            <div class="login-card">
+                <div class="login-brand">
+                    <i class="fa fa-sliders" aria-hidden="true"></i>
+                    <h1>Portfolio Admin</h1>
+                </div>
+                <p class="muted">Enter the admin username and password to edit the portfolio.</p>
+
+                <form id="login-form" novalidate>
+                    <label class="field">
+                        <span class="field-label">Username</span>
+                        <input id="login-user" type="text" autocomplete="username" value="sivanesh-dev" required>
+                    </label>
+
+                    <label class="field">
+                        <span class="field-label">Password</span>
+                        <input id="login-password" type="password" autocomplete="current-password" placeholder="Admin password" required>
+                    </label>
+
+                    <label class="checkbox">
+                        <input id="login-remember" type="checkbox">
+                        Keep me signed in on this device
+                    </label>
+
+                    <p id="login-error" class="error" role="alert"></p>
+
+                    <button class="btn primary block" id="login-submit" type="submit">
+                        <i class="fa fa-sign-in-alt" aria-hidden="true"></i> Sign in
+                    </button>
+                </form>
+
+                <div class="security-warning">
+                    <i class="fa fa-triangle-exclamation" aria-hidden="true"></i>
+                    <p>
+                        <strong>This is a local lock, not real security.</strong>
+                        The check runs in your browser, so anyone who reads the page
+                        source can bypass it. Changes are <strong>exported as files</strong>
+                        and must be uploaded to GitHub yourself. Do not reuse an
+                        important password here.
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Editor -->
+        <div id="app-view" class="app-view" hidden>
+            <header class="topbar">
+                <div class="brand">
+                    <i class="fa fa-sliders" aria-hidden="true"></i>
+                    <span>Portfolio Admin</span>
+                </div>
+                <div class="topbar-actions">
+                    <span id="who" class="who"></span>
+                    <a class="btn ghost" href="../" target="_blank" rel="noopener">
+                        <i class="fa fa-external-link-alt" aria-hidden="true"></i> View site
+                    </a>
+                    <button class="btn ghost" id="logout" type="button">
+                        <i class="fa fa-sign-out-alt" aria-hidden="true"></i> Sign out
+                    </button>
+                </div>
+            </header>
+
+            <nav class="tabs" id="tabs" aria-label="Editor sections">
+                <button type="button" class="tab active" data-tab="profile"><i class="fa fa-user"></i> Profile</button>
+                <button type="button" class="tab" data-tab="skills"><i class="fa fa-code"></i> Skills</button>
+                <button type="button" class="tab" data-tab="projects"><i class="fa fa-folder-open"></i> Projects</button>
+                <button type="button" class="tab" data-tab="experience"><i class="fa fa-briefcase"></i> Experience</button>
+                <button type="button" class="tab" data-tab="education"><i class="fa fa-graduation-cap"></i> Education</button>
+                <button type="button" class="tab" data-tab="contact"><i class="fa fa-envelope"></i> Contact</button>
+            </nav>
+
+            <p class="local-lock-note">
+                <i class="fa fa-lock" aria-hidden="true"></i>
+                Local lock only — not real authentication. Publishing is manual.
+            </p>
+
+            <main class="content">
+                <section class="panel" id="panel-profile" aria-label="Profile settings"></section>
+                <section class="panel" id="panel-skills" aria-label="Skills settings" hidden></section>
+                <section class="panel" id="panel-projects" aria-label="Projects settings" hidden></section>
+                <section class="panel" id="panel-experience" aria-label="Experience settings" hidden></section>
+                <section class="panel" id="panel-education" aria-label="Education settings" hidden></section>
+                <section class="panel" id="panel-contact" aria-label="Contact settings" hidden></section>
+            </main>
+
+            <footer class="savebar">
+                <span id="status" class="status" role="status"></span>
+                <button class="btn primary" id="save" type="button" disabled>
+                    <i class="fa fa-file-export" aria-hidden="true"></i> Export files
+                </button>
+            </footer>
+        </div>
+
+        <dialog id="export-dialog" class="export-dialog" aria-labelledby="export-title">
+            <div class="dialog-head">
+                <h2 id="export-title">Publish your changes</h2>
+                <button class="btn icon" id="export-close" type="button" aria-label="Close" title="Close">
+                    <i class="fa fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div id="export-body"></div>
+        </dialog>
+
+        <script src="admin.js"></script>
+    </body>
+</html>

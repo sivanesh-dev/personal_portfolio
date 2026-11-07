@@ -1,190 +1,210 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
     <head>
-        <title> My Portfolio</title>
-        <link rel="stylesheet" href="style.css">
-        <link rel="stylesheet" href="style1.css">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="Portfolio of Sivanesh Murugasamy, a web developer building responsive, user-friendly websites and applications.">
+        <meta name="theme-color" content="#0e1014">
+        <title>Sivanesh Murugasamy | Web Developer</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-        <!-- <link rel="stylesheet" href="probar.css">
-        <link rel="stylesheet" href="contact.css">
-        -->
+        <link rel="stylesheet" href="style.css">
+
+        <script>
+            /* Apply the saved/OS theme before first paint to avoid a flash. */
+            (function () {
+                var theme = null;
+                try { theme = localStorage.getItem('theme'); } catch (e) { /* file:// may block storage */ }
+                if (!theme) {
+                    theme = (window.matchMedia &&
+                        window.matchMedia('(prefers-color-scheme: light)').matches)
+                        ? 'light'
+                        : 'dark';
+                }
+                if (theme === 'light') {
+                    document.documentElement.classList.add('light-theme');
+                    var meta = document.querySelector('meta[name="theme-color"]');
+                    if (meta) meta.setAttribute('content', '#f5f7fb');
+                }
+            })();
+        </script>
     </head>
 
-    <body class="body">
-        <div class="hero-header" id="home">
+    <body>
+        <button class="toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
+            <i class="fa fa-sun" aria-hidden="true"></i>
+        </button>
+
+        <header class="hero-header" id="home">
             <div class="container">
-                <div class="toggle">  
-                    <i class="fa fa-sun"></i>
-                </div>
                 <div class="header-content">
                     <div class="profile">
-                        <img src="images/developer.jpg" alt="Sivanesh Murugasamy" height="200" width="200">
+                        <img src="images/developer.jpg" alt="Portrait of Sivanesh Murugasamy" width="320" height="320">
                     </div>
+
                     <div class="text-content">
-                        <h1>I'AM Sivanesh<br><span>WEB DEVELOPER</span></h1>
-                        <p>
-                            Hello Everyone!<br>
-                            With a strong foundation in design principles and a deep understanding of the digital landscape, 
-                            I bring a unique blend of artistry and technical expertise to every project I undertake. 
-                            As a web designer, I thrive on the challenge of turning your ideas into tangible, pixel-perfect realities.
+                        <p class="eyebrow">Hello, I'm</p>
+                        <h1>
+                            <span class="hero-name">Sivanesh</span>
+                            <span class="hero-role">Web Developer</span>
+                        </h1>
+                        <p class="intro">
+                            With a strong foundation in design principles and a deep understanding
+                            of the digital landscape, I bring a unique blend of artistry and technical
+                            expertise to every project I undertake. As a web developer, I thrive on the
+                            challenge of turning your ideas into tangible, pixel-perfect realities.
                         </p>
-                        <button class="button">
+                        <button class="button" type="button">
                             <span class="text">Download CV</span>
-                            <span class="icon fa fa-arrow-right"></span>
+                            <span class="icon fa fa-arrow-right" aria-hidden="true"></span>
                         </button>
                     </div>
 
-                    
-                    <div class="navigation">
+                    <nav class="navigation" aria-label="Section navigation">
                         <div class="nav">
-                            <a href="#home">
-                                <i class="fa fa-home active"></i>
+                            <a href="#home" class="active" aria-label="Home" title="Home">
+                                <i class="fa fa-home" aria-hidden="true"></i>
                             </a>
-                            <a href="#skills">
-                                <i class="fa fa-user"></i>
+                            <a href="#skills" aria-label="Skills" title="Skills">
+                                <i class="fa fa-code" aria-hidden="true"></i>
                             </a>
-                            <a href="#projects">
-                                <i class="fa fa-cog"></i>
+                            <a href="#projects" aria-label="Projects" title="Projects">
+                                <i class="fa fa-folder-open" aria-hidden="true"></i>
                             </a>
-                            <a href="#contact">
-                                <i class="fa fa-comment"></i>
+                            <a href="#experience" aria-label="Experience" title="Experience">
+                                <i class="fa fa-briefcase" aria-hidden="true"></i>
+                            </a>
+                            <a href="#education" aria-label="Education" title="Education">
+                                <i class="fa fa-graduation-cap" aria-hidden="true"></i>
+                            </a>
+                            <a href="#contact" aria-label="Contact" title="Contact">
+                                <i class="fa fa-envelope" aria-hidden="true"></i>
                             </a>
                         </div>
-                    </div>
+                    </nav>
                 </div>
-            </div>  
-        </div>
+            </div>
+        </header>
 
         <!-- Skills Section -->
-   
-<section id="skills" class="skills-section">
-    <h1>Skills</h1>
-    
-    <h2 style="color:rgb(241, 241, 23)">Frontend</h2>
-    <br><br>
-    <div class="skill-card">
-        <div class="skill">
-            <img src="https://icons.iconarchive.com/icons/cornmanthe3rd/plex/256/Other-html-5-icon.png" alt="HTML Logo" class="skill-logo">
-            <span class="skill-name">HTML</span>   
-        </div>
+        <section id="skills" class="skills-section section">
+            <h2 class="section-title">Skills</h2>
+            <p class="section-subtitle">Technologies and tools I build with</p>
+            <div class="skills-groups" id="skills-groups"></div>
+        </section>
 
-        <div class="skill">
-            <img src="https://icons.iconarchive.com/icons/martz90/hex/256/css-3-icon.png" alt="CSS Logo" class="skill-logo">
-            <span class="skill-name">CSS</span>
-        </div>
+        <!-- Projects Section -->
+        <section id="projects" class="projects section">
+            <h2 class="section-title">My Projects</h2>
+            <p class="section-subtitle">A live feed of my public repositories on GitHub</p>
 
-        <div class="skill">
-            <img src="https://icons.iconarchive.com/icons/alecive/flatwoken/256/Apps-File-Javascript-icon.png" alt="JavaScript Logo" class="skill-logo">
-            <span class="skill-name">JavaScript</span>
-        </div>
+            <div class="repos-wrapper">
+                <button class="repos-nav repos-nav--prev" type="button" aria-label="Scroll to previous repositories" disabled>
+                    <i class="fa fa-chevron-left" aria-hidden="true"></i>
+                </button>
 
-        <div class="skill">
-            <img src="https://logos-world.net/wp-content/uploads/2023/08/React-Logo.png" alt="JavaScript Logo" class="skill-logo">
-            <span class="skill-name">React</span>
-        </div>
-        
-        <br>
-        <h2 style="color:rgb(241, 241, 23)">Backend</h2>
-        <br>
-        <div class="skill">
-            <img src="https://icons.iconarchive.com/icons/untergunter/leaf-mimes/256/app-x-php-icon.png" alt="PHP Logo" class="skill-logo">
-            <span class="skill-name">PHP</span>
-        </div>
-        <div class="skill">
-            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N//AABEIAL8AzgMBIgACEQEDEQH/xAAbAAACAgMBAAAAAAAAAAAAAAAAAwQGAgUHAf/EAEUQAAEDAgIFCgQEAwQLAQAAAAEAAgMEEQUhBhITMXEUIjJBUVJhgZGhM7HB0SNCYnIkQ6JEgoOyFiY0U1RjkpOz4fAV/8QAGgEBAAMBAQEAAAAAAAAAAAAAAAIDBAUBBv/EADARAAICAAMFBgYDAQEAAAAAAAABAgMEESEFEjFBURMiQmGBoRQycbHR8BWRwTMj/9oADAMBAAIRAxEAPwDtlT0BxUZODtudV2Vs8llydveKAa3ojgk1X5fNebcjKwyXo/H6WWr2IBLOk3ipqSYQ3nXOWax5Q7uhAY1HxPJeQfFamBm2GuTY7sl5IGU7DM54a1guS8gAeaAkKHL8R3FaPENMqWAllJEal/eB1WDz61Wq3SLFKtxPKDCw/khGr771itx9MNFq/IplfCPmdBZNFTkunlZGLb3uAUeXSLB4iQ7EISR3CXfJcxe4vdrSOLj2uNyvFiltSfhiUPFPki/nSXCL/wC1O8oX/ZOp9J8GaCDVkXPXE8fRc6Qofyd3RfvqefEzOox43hdS0thr6cuIyaXgH0KzaQ5us0gjtGa5Xv3psFRPTO1qeaSI7+Y8hWw2o/FEksU+aOtU/wAIIqPhFUGg0vxGms2oDKln6hqu9R9lZsN0joMUIi19hK7+XLkTwO4rdVjabdE8n5l8LoSJymR/DbwCXydveKx2xZzQBzclqLTKp6LeKjjeng7fJ2Vuxe8nHeKAco1T0xwXvKHd0L0N2/OdlbLJAKi+I3ipiQYhGNcEkjNecod3QgPIQWPJeNUW60/aM7w9VhU9AcVGQGRY4k80+ibBzNbX5t9105vRHBJqvy+aAY57S0gOBJCjbN/dPovGdNvFV7SbSjZOfRYY+8gyknB6Pg3x8epVXXQpjvSITmoLNk/FtIqbCYzCBtqvqiB6P7j1KkYpitZikmtWS3aDdsbcmN4BQ3EucXOJc4m5JNySvFwMRi7Lnk9F0MNlsp/QEIQspUCEIQAhCEAIQhACCLixQhAbvBtJq3DS2OQ8oph+R55zf2n7q5UFfT4nGZqN+uL85pFnNPYQuZJ9FWVFBUNqKSQxyDrG4jsI6wt2Gx06tJaovrvcdHwOqQ8wnX5t+1aTTPFeR4e2np3/AI9QbAj8rRvPyCzw7SGlxGhdLM5sEsLS6ZhO4do7QtPh1DJpLU11fUt1YdR0VO09Rtl6fMrpX39pBRqebl9uZonPejlDmWWhn5dRw1UYJErA7Lt6/dTYSGNIedU361XtA6hxw+ejkyfTynm9gO/3ut9U9McFoos7SqMiyuW9FMa97XMIa4EkblH2b+6fREXxG8VMVxMjxkyu1ZMxa6ZsY+77pbGmE6z927JZ7dnj6IBRleCQHZDwWcX4t9pnbcsDC8m4tn4rW49in/41A5wsambmwt8esnwChOca4uUuCPJSUVmzWaXY22lLsPoHWmI/FkBzYOweKpYFhYL1znOcXPcXOJuSd5K8Xzd98rp7zObZNzebBCEKggCEIQAhCEAIQhACEIQAhCEAIQthg+EVWL1GzgaWxg/iTEc1v3PgpRjKb3YrU9SbeSMcHwubFqwU8OTRnJJ1Mb9+wLp1HSw0VLHTU7NWOMWASsLw6nwukbT0zbAZucd7z2lTF9BhMKqI5v5mb6qtxeZTodbC9N5owdWKsbcX8Rf/ADAjzVqiAlBMmZGSrOnMZp5KDE4xzoZNU2yv+YfI+qssErBGHg3a8azSM7gr3D9yc6+jz/s9r0combo2saXNFiN2aTtpO97JrpGvaWtvc7kvYP7B6rWWjanoDioybAS55DjcW60/Ub3R6IABAZcmwAzK5fj+JHFMTknv+E3mRD9I++9WzS6udS4U+Njjr1DtmM9zd5P081QlxtpXZtVL1MeJnrughCFyjKCEIQAhCEAIQhACEIQAheXF7XF1LpsNr6s2pqOeTxDLD1OS9SctEgk3wIq9aC5wa1pc5xsGtFyeAVooNC6qWzq+dsDe5Hzneu4e6tWGYLQYYL0sA2ls5HZuPmt1Oz7Z/Noi+GHlLjoVTBNEZ6gtmxO8MPVCDz3cez5q7U1PDSwthp42xxtFg1o3JqF2KMNXSu6vU1wrjDgCEIV5YanSqm5VgNWwdJjRIOLTf6KLo5UcpwOkJNzGzZn+6bfKy30rBJE+N25zSD5qqaBO1I6+ikbzoJb2O8XuD7tWSfdxMX1TX9alT0sXmWGL4jeKmJcjQGOIABA3hRtd3ePqtZaODdhzib3yRyj9PuvajNgtnmkWPWDbggKPpnVbbF9gCdSnYB/eOZ+i0KkV85qa+pnP8yVxy45KOvlrp9pZKXVnLnLek2CEIVREEIViwDRabEQ2orC+ClObQOnJ9grK6p2y3YIlGLk8kaCGKSolEUEb5JDuYwXK3tHofidRYzbKmb+s6zvQfdXqgoKXD4tlRwtib12GZ4nrUldarZkEv/R5mqOGXiKpT6EUzQOUVk0h69QBo+qls0OwloF2zut2ynP0VgQtawlC8KLlVBcjTDRXBRb+CvxlefqnM0ewdlrYdTm3ebf5rZoVioqXCK/oluR6EeGgo4ABBSwR23asYCkIQrEkuBLLIEIQvQCEIQAhQ6iYurqelY6xsZZLd0ZD1JHoVMXieZ5mCp+Eu5FppiUNspQ548dzvqVcFTsQBh08pnDISsA9WuH2WXFaOEukl76Fdum6/MtW12nMta+V15yc972WEYIkbcHepVx2hay0j03xDwRiUuww6qm3bOF7vQErJzRCNZmZOWagY3O84LXjm507xu8FCx5QbPJPJM5i3ojgvUIXyhygQhbDAsOdimJxU1js+lK4dTR993mpRi5yUVxZ6k28kbrRDR9tVq4hXMvCD+DG4dI94+HYrysWMbGxrGABrRYAdQWS+lw9EaYbqOlXBQWSBCEK8mCEIQAhCEAIQhACEIQAlzzR08L5pnBsbGlznHqATFTtIK9+N4lFgmHvvFr/AI8g67b/ACHzVN9yqjnz5LzITnuo22jTpK0VOKzCxqn2iafyxNyA9blbtLghZTwRwxN1Y42hrR2AJinXBwgk+J7FZLIFTdJvw9LsJeMtZ0YJ/wAS31VyVN0sP+tOEW70f/kWbG/8vVfchd8pb5fhu4KInCV0h1CBY5LPk7O1y2Fp5KRI0NZmb3WvxaCR2E1rQ3M08gH/AElTab4h4J8jBJG9jhcOBBCjJb0WjxrNZHHhmAUL17DE90bsnMcWnyNl4vkzlArzoDSbOgnrHDnTSarf2t/93VGXT9GYtjgNE21iYw48Tmuhs2G9dn0RfhlnPM2iEIXeN4IQhACEIQAhCEAIQhACEKpaS6UiIOpMLkBl3PnGYZ4N7T49SquuhTHekQnNQWbM9LdIhTMfQUMn45FpZGn4Y7Ae35J2heEGipDWTttPUNFgRmxnV67z5LR6JYGcRqOW1QJponXAd/Nd9vqugLHhozun29noiqtOb35egIQhdE0AqXjYFRpvQRW6BjJ8iXfRXRUrD3Ct08nlFy2IvAP7Rq/dY8ZqoR6tFN3JeZa2Mc1wc4WA3lP2rO8ES/DdwURbC4kSgRtBZkb2Stq/vJjnCYarMiM81jyd/a1Ac50lpTSY3UstZr3bRmXU7P53WrVx07pWvip61gzYdk8+BzHuD6qnL5rF19ndJHNtjuzaA7l1TAHB2CUJbu2LfkuVroehFUJ8EbETzqd5jI8N49itOzJJWtdUWYZ97IsCEIXcNwIQhACEIQAhCwlljhjMkz2sYN7nGwCAzSKyrp6KAzVUrYox1uPsO0quYrplTxa0WGs27921dkwcOsqnV1dVV822rJnSO6r5BvAdS59+0K4aQ1fsZ7MRGOi1N1j+lE+IB1PRa0FKci69nyfYeCiaO4FLi893XjpGHnyd79I8fkn6O6OTYo5tRUgx0XbudJw8PFdBp4IqaFkMEbY42CzWtFgFmow9mJl2t3D99iuFcrHvTPYYo4ImRQsDI2CzWjcAs0IXZNgIQhARsRq2UNDPVSEBsbCc+s9Q9VUtBong1la7e8iMHtO93zCZp7iQtHh0bs8pJbf0j6+i3OAYe6lwimisGv1daQHvHMrBn2uKSXCH3ZRnvW/Qnse5zg1xuDvT9kzuhJETozrkiwzyTOUM7HLeXi6b4h4KSk1GTBbLNR7ntPqgE11NHWU01NLkyUFpPZ2FcznifTzSQyi0kbi1w8QuvNA1Rl1Kn6c4Tm3EoG9WrOAPR309Fzdo0b8O0XFfYzYiGa3lyKctzoriowvEhtXWp57MkN8mnqd/92rTIXGrm65KUeKMcZOLzR2MEEXG5CoGj+lMmHxtpq5r5qduTHNzcwdniFvanTLCovhbec/ojsP6rL6CvG0yjvN5HQjdBrPMsSFSanTeZ1xSUTGdhlfc+gWnqtI8XqsnVjo292EBnvv91XPaNMeGbIvEQXA6TPUQU7S6omjiaOt7g0e609XpZhVPcRyuqHDqibcepyXO5HuldrSvdI7tebn3WJNt6xz2nN/KsimWJfJFnrtNK2W7aOCOnb3nHXd9h7qv1dZU1smvVzyTOG7XOQ4DcFnQ4dW15/g6aSVt7awFm+pyVlw3Qp7rPxOfVH+6hPzd9lQlicV1a9iGVlpVKeCaqmbDTRPlkduawXKueBaIsgc2oxTVlkG6AZsHHt+SsdBQUmHxbKjgbE3rtvPE7ypK6OH2fCvvT1fsaK8Oo6y1PAABYCwC9QhdE0AhCEALX43isOE0TppCDIcoo75vd9lhjWN0mERXmdrzEcyFh5x+w8VzrEq+pxSsM9QS57jZjG7mjqaFhxeMVS3Y/N9ii25QWS4k7AaaXF8a29SdcNdtpnHcT1D19guiU2bXHxWv0awoYXhrY3gbeTnynx7PJTqjJ4tlkp4Ol1V97i9WSphux14jZfhu4KIs4yTI25O9SrDsC1lonW2/Ntq2zRyf9XssYAWvJcLC3Wn67e8PVAJ29stXd4oc1tW1zJGjUsQ5pzDgd4Sy11zzT6JtPzdbWyv2oDnOkWDPwirs27qWQ/hPP+U+IW30X0Zgq6VtdiF3skziiBsLdpVsxClpq+kkpqkB8bhuvmD1EeK9w2A01BBTk32TAy9rXsudDAQjc5NZx/0zqhKefI0+JaJYdUwnkjOTTAc1zTkfAjsXP5I3xSPilbqyMcWub2ELr8j2Rsc+RwaxouXE2AC5PiVQ2rxCpqGdCSRzm8L5LPtKquG64rJsrxMIrJojE23rYUOCYlXEcnpH6h/O/mtHr9FGpquekJdTOYx/f2bS4eZGSc7F8TcSXYhVZ/8ANI+S50Oz8efoZ1u8yxUehDjY11Zq9rYG/U/Zb+i0dwuisY6Rj3j88vPPuuejFcRAyxCrH+M77rNmNYow3biNT5ya3zW6vE4avhX/AKXRtrjwidTAAAAFgNwC9XMGaRYyzdiEnm1p+YTBpRjQ/tgPGJn2WpbTq6P2/Jb8TDodLQua/wClONf8W3/tN+yxdpNjTv7cRwiZ9k/k6uj9vye/Ew6HTFi97Ixd72tHibLlkuM4pL8TEKkjdYP1fkokskkxvNI+Q9r3F3zUJbUj4YkXilyR0es0nwmly5UJn92Ea3vu91WsT0xrKkFlCwU0Z/Oec8/Qe6rSFjtx91mieX0KZXzl5Hr3Oe9z5HOc92bnONyeJVv0NwIkNxOqba4vTtI/r+yi6LaO8rc2txBtqYZxxu/meJ8Pmr2HMAsC0AbgFpwOEbfaz9PyWUU+KQnlH6fde6u353Rtkk6ju6fRPg5rSHZZ9a7BsPNls+fe9s7LzlH6fdMkcCxwBBNtwUbUd3T6ICRU9AcVGTmOMx1X7t+Sz2DPH1QDG9EcEmq/L5rAzPBsLZeCzj/Gvr9W6yASzpN4qYRcEJZhY0FwvcZ70rbv8PRAVHSygxdpP8TNV0W/UFrt/cAMx4qqDPcuusaJRru3+C0mNaLUVY100H8NPvLmDmuPiPsuVisBKT363n5My20NvOJz1C2OIYLX0BJlhL4x/Ni5zfPs81rlyJQlB5SWRkaa0YIQhRPAQhCAEIQgBC9a1z3BjGlzjkGtFyfJb3C9Fa6sc01P8LGc+eLvP93q81ZXVOx5QWZKMZS4I0bGOkeGRtc97sg1ouSrlo/okGFlVioDnb20+8D93bwW9wzA6HDWWp4/xCOdK7Nx8/oFJMrmktFrDILr4bZ8Yd6zVmuvDpayMqnot4pA3p0Z21w/q7FnsGePqumaRqjVPTHBebd/h6LNgEwu/eMskAqL4jeKmJLo2saXNvcbkvbv8PRAZRgxO1pMhayZto+97Lyp6A4qMgGGJ5JIbkfFZxfhX2mV9yc3ojgk1X5fNAZmVjgQDmchkkbGTu+6xZ0m8VNQCY3CJuq82KHvbI0tYbuO4JdR8TyXkHxWoD0RSDcPdQq3BsLrW2qqdol63su13qFt1Dl+I7ioyhGaykszxpPiVqo0LgffkVbID3ZGh3vkoM2heJs+FLTSD9xafkrtTdM8FJWSWAolyyKnRW+RzY6LYsDlHAfETD6rJmiWLvGTIBxm+wV5O9SKbou4qH8bT1f76EfhoFKi0KrCAZ6qBg69UF1vktjS6IYZGb1NRNP4dAe2furRJ8N3AqGrYYGiPhz+pNUVrkYU2HU1KLUFNHGztaLE+e9SI2mN2s8WCbT/AAgio+EVqUVFZIsSS4Bto+97JLo3ucXAZE3GaWpkfw28AvT0TENkSZMr7kzbR972WNT0W8VHG9AZ7GTu+6ZERECJMic09RqnpjggGOka9pa03J3ZJOxk7vuvIviN4qYgP//Z" alt="PHP Logo" class="skill-logo">
-            <span class="skill-name">Spring</span>
-        </div>
+                <div class="repos-track" id="repos-track" role="list" tabindex="0"
+                     aria-label="GitHub repositories, horizontally scrollable">
+                    <p class="repos-status">Loading repositories&hellip;</p>
+                </div>
 
-        <div class="skill">
-            <img src="images/springimage.png" alt="Spring Logo" class="skill-logo">
-            <span class="skill-name">Spring</span>
-        </div>
-    </div>
-</section>
-
-
- 
-   <!-- Projects Section -->
-<section id="projects" class="projects">
-    <h1>My Projects</h1>
-    <div class="project-card-container">
-        <div class="project-card">
-            <img src="project1.jpg" alt="Project 1">
-            <div class="project-card-content">
-                <h2>Project Title 1</h2>
-                <p>A brief description of the project. Includes key features and tools used.</p>
-                <a href="#" class="project-link">View Project</a>
+                <button class="repos-nav repos-nav--next" type="button" aria-label="Scroll to next repositories">
+                    <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                </button>
             </div>
-        </div>
-        <div class="project-card">
-            <img src="project2.jpg" alt="Project 2">
-            <div class="project-card-content">
-                <h2>Project Title 2</h2>
-                <p>A brief description of the project. Includes key features and tools used.</p>
-                <a href="#" class="project-link">View Project</a>
-            </div>
-        </div>
-        <div class="project-card">
-            <img src="project3.jpg" alt="Project 3">
-            <div class="project-card-content">
-                <h2>Project Title 3</h2>
-                <p>A brief description of the project. Includes key features and tools used.</p>
-                <a href="#" class="project-link">View Project</a>
-            </div>
-        </div>
-    </div>
-</section>
 
+            <a class="repos-all-link" href="https://github.com/sivanesh-dev?tab=repositories"
+               target="_blank" rel="noopener">View all repositories on GitHub &rarr;</a>
+        </section>
 
-    <!-- Contact Section -->
-    <footer id="contact">
-        <h1>Contact Me</h1>
-        <p>Email: <a href="mailto:example@example.com">example@example.com</a> | Phone: <a href="tel:+11234567890">123-456-7890</a></p>
-        
-        <div class="social-media">
-            <p>Follow me on:</p>
-            <a href="https://www.facebook.com/yourprofile" target="_blank">Facebook</a> |
-            <a href="https://twitter.com/yourprofile" target="_blank">Twitter</a> |
-            <a href="https://www.instagram.com/yourprofile" target="_blank">Instagram</a> |
-            <a href="https://www.linkedin.com/in/yourprofile" target="_blank">LinkedIn</a>
-        </div>
-        
-      
-    </footer>
-    
+        <!-- Experience Section -->
+        <section id="experience" class="experience-section section" hidden>
+            <h2 class="section-title">Experience</h2>
+            <p class="section-subtitle">Where I've worked</p>
+            <div class="timeline" id="experience-list"></div>
+        </section>
 
-            
-        
-        
-           
-        <!---Javascript code-->
+        <!-- Education Section -->
+        <section id="education" class="education-section section" hidden>
+            <h2 class="section-title">Education</h2>
+            <p class="section-subtitle">Where I studied</p>
+            <div class="timeline" id="education-list"></div>
+        </section>
+
+        <!-- Contact Section -->
+        <footer id="contact" class="section">
+            <h2 class="section-title">Contact Me</h2>
+            <p class="section-subtitle">Let's build something together</p>
+            <div class="contact-links" id="contact-links"></div>
+            <div class="social-media" id="social-media"></div>
+        </footer>
+
+        <script src="data/content.js"></script>
+        <script src="repos-data.js"></script>
+        <script src="repos.js"></script>
+        <script src="app.js"></script>
         <script>
-            let btn=document.querySelector(".toggle");
-            let icon=document.querySelector(".toggle i");
-            let body=document.querySelector("body");
-            
+            (function () {
+                var root = document.documentElement;
+                var toggle = document.querySelector('.toggle');
+                var icon = toggle.querySelector('i');
+                var themeMeta = document.querySelector('meta[name="theme-color"]');
 
+                function isLight() {
+                    return root.classList.contains('light-theme');
+                }
 
-            btn.onclick=function()
-            {
-                body.classList.toggle("light-theme");
-                if(body.classList.contains("light-theme"))
-                {
-                    icon.classList.add("fa-moon");
-                    icon.classList.remove("fa-sun");
+                function syncToggle() {
+                    var light = isLight();
+                    icon.className = 'fa ' + (light ? 'fa-moon' : 'fa-sun');
+                    toggle.setAttribute('aria-pressed', String(light));
+                    toggle.title = light ? 'Switch to dark theme' : 'Switch to light theme';
+                    toggle.setAttribute('aria-label', toggle.title);
+                    if (themeMeta) {
+                        themeMeta.setAttribute('content', light ? '#f5f7fb' : '#0e1014');
+                    }
                 }
-                else
-                {
-                     icon.classList.add("fa-sun");
-                    icon.classList.remove("fa-moon");
+
+                toggle.addEventListener('click', function () {
+                    root.classList.toggle('light-theme');
+                    try {
+                        localStorage.setItem('theme', isLight() ? 'light' : 'dark');
+                    } catch (e) { /* storage may be unavailable */ }
+                    syncToggle();
+                });
+
+                syncToggle();
+
+                /* Highlight the nav item for the section currently in view. */
+                var links = document.querySelectorAll('.navigation .nav a');
+                var sections = document.querySelectorAll('#home, #skills, #projects, #experience, #education, #contact');
+                var byId = {};
+
+                links.forEach(function (link) {
+                    byId[link.getAttribute('href').slice(1)] = link;
+                });
+
+                function setActive(id) {
+                    links.forEach(function (link) {
+                        link.classList.toggle('active', link === byId[id]);
+                    });
                 }
-            }
+
+                if ('IntersectionObserver' in window) {
+                    var observer = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                            if (entry.isIntersecting) setActive(entry.target.id);
+                        });
+                    }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+
+                    sections.forEach(function (section) {
+                        observer.observe(section);
+                    });
+                }
+            })();
         </script>
-
-        
-        
-       
-              
-
-        
     </body>
 </html>
