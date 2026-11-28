@@ -1,62 +1,69 @@
-# Portfolio admin (local lock + manual export)
+# Portfolio Admin — Firebase Auth + Firestore
 
-A hosted editor for every section of the portfolio.
+A hosted editor for every section of the portfolio, backed by Firebase.
 
-- **Admin URL:** `https://sivanesh-dev.github.io/personal_portfolio/admin/`
-- **Public site:** `https://sivanesh-dev.github.io/personal_portfolio/`
-- **Username:** `sivanesh-dev`
-- **Password:** the one configured in `admin/admin.js` (`PASSWORD_HASH`)
+- **Admin URL:** `https://sivanesh.in/admin/` (or your hosting URL)
+- **Public site:** `https://sivanesh.in/`
+- **Authentication:** Firebase Auth (email/password)
+- **Data store:** Cloud Firestore
 
-The admin is not linked from the public portfolio and is marked
-`noindex, nofollow`.
-
-> **Important:** this is a *local lock*, not real authentication. The password
-> check runs in the browser, so anyone who reads the page source can bypass it.
-> The admin also has **no permission to write to GitHub**. You edit here, then
-> export two files and upload them to the repository yourself.
-
-If you want a genuinely private admin that saves automatically, you need a
-server-side component (for example a Cloudflare Worker that holds a GitHub token
-as a secret). The constraints are explained below.
+Changes saved in the admin are written to Firestore and reflected on the
+public portfolio immediately — no manual file export needed.
 
 ---
 
-## Signing in
+## Firebase Setup
 
-Open the admin URL and enter:
+### 1. Create a Firebase project
 
-- **Username:** `sivanesh-dev`
-- **Password:** the admin password
+1. Go to [Firebase Console](https://console.firebase.google.com/)
+2. Click **Add project**, name it (e.g. `sivanesh-portfolio`)
+3. Disable Google Analytics if you don't need it, then **Create project**
 
-Tick **Keep me signed in on this device** to stay unlocked after a browser
-restart. Only a small "unlocked" flag is stored — never the password.
+### 2. Enable Authentication
 
-Because the password is verified with SHA-256 in the browser, the page must be
-served over `https://` or `http://localhost`. Opening `admin/index.html`
-directly from disk may block the crypto API.
+1. In the Firebase Console, go to **Build → Authentication**
+2. Click **Get started**
+3. Enable **Email/Password** sign-in method
+4. Go to the **Users** tab and click **Add user**
+5. Enter your admin email and a strong password
 
-### Changing the password
+### 3. Create a Firestore database
 
-1. Generate a SHA-256 hash of the new password. In a browser console:
+1. Go to **Build → Firestore Database**
+2. Click **Create database**
+3. Choose **Start in production mode**
+4. Select a region close to you
+5. After creation, go to the **Rules** tab and set:
 
-   ```js
-   crypto.subtle.digest('SHA-256', new TextEncoder().encode('new-password'))
-     .then((b) => console.log(
-       [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('')
-     ));
-   ```
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /portfolio/{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}
+```
 
-   Or with Node:
+This allows anyone to read (public portfolio) but only authenticated users
+can write (admin).
 
-   ```bash
-   node -e "console.log(require('crypto').createHash('sha256').update(process.argv[1]).digest('hex'))" 'new-password'
-   ```
+### 4. Register a web app
 
-2. Replace the `PASSWORD_HASH` value near the top of `admin/admin.js`.
-3. Export/commit the updated `admin/admin.js`, or edit it directly on GitHub.
+1. In **Project Settings → Your apps**, click the web icon (`</>`)
+2. Register with a nickname (e.g. `portfolio`)
+3. Copy the `firebaseConfig` object
+4. Paste it into `firebase-config.js` in the repository root, replacing the
+   placeholder values
 
-Changing the hash does **not** make the lock secure: the check is still
-client-side and can be skipped by anyone who understands JavaScript.
+### 5. Deploy
+
+Push the updated code to your hosting (GitHub Pages, Cloudflare Pages, etc.).
+The first time you open the admin and save, it seeds Firestore with the
+existing `data/content.json` content.
 
 ---
 
@@ -72,117 +79,20 @@ client-side and can be skipped by anyone who understands JavaScript.
 | **Contact** | Email, phone, social links (label, Font Awesome icon class, URL) |
 
 Experience and Education stay hidden on the public site until at least one
-entry exists. Use the ↑ / ↓ buttons to reorder entries and the bin icon to
-delete.
+entry exists.
 
 ### Photos
 
-The portrait you choose is resized to at most `800px` and embedded directly in
-`content.json` as a data URL. That means there is no separate image upload — the
-two exported files contain everything. If you prefer to keep the JSON small,
-upload an image to the repository yourself and put its path (for example
-`images/developer.jpg`) in **Image path or URL**.
-
----
-
-## Publishing changes (manual)
-
-1. Click **Export files** at the bottom of the admin.
-2. In the dialog, either:
-   - click **Download both files**, or
-   - use **Copy** on each file, or
-   - click **Edit on GitHub** for each file.
-3. Replace the contents of:
-   - `data/content.json`
-   - `data/content.js`
-4. Commit to `main`.
-
-If you use the GitHub web editor, the links in the export dialog open the right
-file directly. Select everything (`Ctrl/Cmd + A`), paste the new contents, and
-commit.
-
-If you cloned the repository locally, replace the two files in `data/` and run:
-
-```bash
-git add data/content.json data/content.js
-git commit -m "Update portfolio content"
-git push
-```
-
-GitHub Pages then redeploys automatically — usually within a minute. There is no
-"Saved to GitHub" button because the browser has no credentials to do that.
-
----
-
-## Security model (read this)
-
-GitHub Pages only serves static files. There is no server to check a password or
-hold a secret. This admin therefore provides:
-
-- a **casual lock** that keeps the editor out of casual view;
-- **no repository write access** — publishing is always a manual step;
-- **no stored GitHub token** and no secret in the code.
-
-It does **not** provide:
-
-- real access control — the password/hash is in the public source and the check
-  can be bypassed;
-- privacy of the data inside the admin — everything it edits is already public
-  in `content.json`;
-- automatic saving.
-
-Do not reuse an important password here. If you later want a real
-username/password screen plus automatic saving, run a small proxy on a service
-such as Cloudflare Workers, Netlify Functions, or Vercel Functions. The proxy
-keeps the GitHub token server-side; the browser only sees an authenticated
-session. That is the only honest way to get both properties on top of a static
-site.
-
-### Why not put the password/token directly in the page?
-
-Because everything in the page is public. A plain password can be read
-immediately; a GitHub token embedded in the page would let any visitor edit or
-delete the repository. This setup deliberately avoids both.
+The portrait is resized to at most `800px` and stored as a data URL in
+Firestore. No separate image upload is needed.
 
 ---
 
 ## Local preview
 
-From the repository root:
-
 ```bash
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-- Public site: <http://localhost:8000/>
-- Admin: <http://localhost:8000/admin/>
-
-The admin fetches `../data/content.json`, so it needs the local server (or the
-hosted GitHub Pages URL). Opening it from `file://` is not supported.
-
-## Editing files by hand
-
-If you edit `data/content.json` directly, regenerate the `file://` fallback:
-
-```bash
-node scripts/build-content.js
-```
-
-To refresh the bundled repository snapshot used by `repos-data.js` on
-`file://`:
-
-```bash
-node scripts/update-repos.js
-```
-
-## Troubleshooting
-
-| Symptom | Fix |
-| --- | --- |
-| `Content could not be loaded` | Use the GitHub Pages URL or run the local server; `file://` is blocked. |
-| `Incorrect username or password` | Check the password. To reset it, change `PASSWORD_HASH`. |
-| Password check says it needs a secure page | Open the `https://` or `localhost` URL. |
-| Copy button does not work | Use **Download** instead, or select the text manually. |
-| GitHub web editor struggles with a large file | Keep the embedded photo small, or use a local clone and `git push`. |
-| Changes not live yet | Check that both files were committed, then wait for the Pages deployment. |
-| Projects list empty or rate-limited | GitHub allows 60 unauthenticated API calls per hour; wait and press **Refresh**. |
+- Public site: http://localhost:8000/
+- Admin: http://localhost:8000/admin/

@@ -469,23 +469,6 @@ input[type="checkbox"] {
     flex: 1;
 }
 
-/* ---------- Local-lock reminder ---------- */
-.local-lock-note {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    padding: 0.4rem 1rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--muted);
-    font-size: 0.76rem;
-    text-align: center;
-}
-
-.local-lock-note i {
-    color: var(--accent);
-}
 
 .panel {
     display: flex;

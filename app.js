@@ -209,12 +209,7 @@
         }
     }
 
-    function fetchContent() {
-        // file:// blocks fetch, so use the bundled content.js there.
-        if (window.location.protocol === 'file:') {
-            return Promise.resolve(FALLBACK);
-        }
-
+    function fetchLocal() {
         return fetch('data/content.json', { cache: 'no-store' })
             .then(function (res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -224,6 +219,26 @@
                 console.warn('Using bundled content (live fetch failed):', err);
                 return FALLBACK;
             });
+    }
+
+    function fetchContent() {
+        if (window.location.protocol === 'file:') {
+            return Promise.resolve(FALLBACK);
+        }
+
+        if (window.db) {
+            return window.db.collection('portfolio').doc('content').get()
+                .then(function (doc) {
+                    if (doc.exists) return doc.data();
+                    throw new Error('No content in Firestore');
+                })
+                .catch(function (err) {
+                    console.warn('Firestore read failed, trying local:', err);
+                    return fetchLocal();
+                });
+        }
+
+        return fetchLocal();
     }
 
     fetchContent().then(function (content) {

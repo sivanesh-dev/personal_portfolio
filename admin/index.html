@@ -21,12 +21,12 @@
                     <i class="fa fa-sliders" aria-hidden="true"></i>
                     <h1>Portfolio Admin</h1>
                 </div>
-                <p class="muted">Enter the admin username and password to edit the portfolio.</p>
+                <p class="muted">Sign in with your admin email and password.</p>
 
                 <form id="login-form" novalidate>
                     <label class="field">
-                        <span class="field-label">Username</span>
-                        <input id="login-user" type="text" autocomplete="username" value="sivanesh-dev" required>
+                        <span class="field-label">Email</span>
+                        <input id="login-email" type="email" autocomplete="email" placeholder="admin@example.com" required>
                     </label>
 
                     <label class="field">
@@ -35,7 +35,7 @@
                     </label>
 
                     <label class="checkbox">
-                        <input id="login-remember" type="checkbox">
+                        <input id="login-remember" type="checkbox" checked>
                         Keep me signed in on this device
                     </label>
 
@@ -45,17 +45,6 @@
                         <i class="fa fa-sign-in-alt" aria-hidden="true"></i> Sign in
                     </button>
                 </form>
-
-                <div class="security-warning">
-                    <i class="fa fa-triangle-exclamation" aria-hidden="true"></i>
-                    <p>
-                        <strong>This is a local lock, not real security.</strong>
-                        The check runs in your browser, so anyone who reads the page
-                        source can bypass it. Changes are <strong>exported as files</strong>
-                        and must be uploaded to GitHub yourself. Do not reuse an
-                        important password here.
-                    </p>
-                </div>
             </div>
         </main>
 
@@ -86,11 +75,6 @@
                 <button type="button" class="tab" data-tab="contact"><i class="fa fa-envelope"></i> Contact</button>
             </nav>
 
-            <p class="local-lock-note">
-                <i class="fa fa-lock" aria-hidden="true"></i>
-                Local lock only — not real authentication. Publishing is manual.
-            </p>
-
             <main class="content">
                 <section class="panel" id="panel-profile" aria-label="Profile settings"></section>
                 <section class="panel" id="panel-skills" aria-label="Skills settings" hidden></section>
@@ -103,21 +87,15 @@
             <footer class="savebar">
                 <span id="status" class="status" role="status"></span>
                 <button class="btn primary" id="save" type="button" disabled>
-                    <i class="fa fa-file-export" aria-hidden="true"></i> Export files
+                    <i class="fa fa-save" aria-hidden="true"></i> Save
                 </button>
             </footer>
         </div>
 
-        <dialog id="export-dialog" class="export-dialog" aria-labelledby="export-title">
-            <div class="dialog-head">
-                <h2 id="export-title">Publish your changes</h2>
-                <button class="btn icon" id="export-close" type="button" aria-label="Close" title="Close">
-                    <i class="fa fa-xmark" aria-hidden="true"></i>
-                </button>
-            </div>
-            <div id="export-body"></div>
-        </dialog>
-
+        <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+        <script src="../firebase-config.js"></script>
         <script src="admin.js"></script>
     </body>
 </html>

@@ -1,34 +1,14 @@
-/* Portfolio admin editor — local password lock + manual export.
+/* Portfolio admin editor — Firebase Auth + Firestore.
  *
- * IMPORTANT: this password check runs in the browser. GitHub Pages is static,
- * so the check can be read and bypassed by anyone who views the page source.
- * It is a casual lock, not real authentication.
- *
- * The admin cannot commit to GitHub. "Export files" generates the two content
- * files; you replace them in the repository yourself (GitHub web editor, or a
- * local clone + git push). GitHub Pages then redeploys automatically.
- *
- * All portfolio data is rendered with DOM APIs and textContent, so a value
- * from the content file can never inject markup into the admin page.
+ * Authentication uses Firebase Auth (email/password). Content is stored in
+ * Firestore and read by both the admin and the public portfolio page.
+ * Saving in the admin writes directly to Firestore — no manual export needed.
  */
 (function () {
     'use strict';
 
     var OWNER = 'sivanesh-dev';
-    var REPO = 'personal_portfolio';
-    var BRANCH = 'main';
-    var ADMIN_USER = 'sivanesh-dev';
-
-    /* SHA-256 of the admin password. This only keeps the password out of
-     * plain sight; it is not real authentication. */
-    var PASSWORD_HASH =
-        'bab253cc1061dcc54fa07a276bf47051678e8cae4927522f609190cbf1b45c16';
-
-    var UNLOCK_KEY = 'pf-admin-unlocked';
     var MAX_IMAGE = 800;
-
-    var EDIT_BASE = 'https://github.com/' + OWNER + '/' + REPO +
-        '/edit/' + BRANCH + '/';
 
     var ICON_SUGGESTIONS = [
         'images/skills/html5.svg',
@@ -60,7 +40,7 @@
     var loginView = document.getElementById('login-view');
     var appView = document.getElementById('app-view');
     var loginForm = document.getElementById('login-form');
-    var loginUser = document.getElementById('login-user');
+    var loginEmail = document.getElementById('login-email');
     var loginPassword = document.getElementById('login-password');
     var loginRemember = document.getElementById('login-remember');
     var loginError = document.getElementById('login-error');
@@ -70,9 +50,6 @@
     var tabs = document.getElementById('tabs');
     var statusEl = document.getElementById('status');
     var exportBtn = document.getElementById('save');
-    var exportDialog = document.getElementById('export-dialog');
-    var exportBody = document.getElementById('export-body');
-    var exportClose = document.getElementById('export-close');
 
     var panels = {
         profile: document.getElementById('panel-profile'),
@@ -283,94 +260,55 @@
         if (!loaded) return;
         dirty = true;
         updateExportButton();
-        setStatus('Unsaved changes. Export the files when you are ready.');
+        setStatus('Unsaved changes.');
     }
 
     /* =========================================================
-       Local password gate
+       Firebase Authentication
        ========================================================= */
-    function readUnlocked() {
-        try {
-            if (sessionStorage.getItem(UNLOCK_KEY) === '1') return true;
-        } catch (e) { /* storage blocked */ }
-        try {
-            if (localStorage.getItem(UNLOCK_KEY) === '1') return true;
-        } catch (e) { /* storage blocked */ }
-        return false;
-    }
-
-    function setUnlocked(remember) {
-        try {
-            sessionStorage.setItem(UNLOCK_KEY, '1');
-        } catch (e) { /* storage blocked */ }
-        try {
-            if (remember) localStorage.setItem(UNLOCK_KEY, '1');
-            else localStorage.removeItem(UNLOCK_KEY);
-        } catch (e) { /* storage blocked */ }
-    }
-
-    function clearUnlocked() {
-        try { sessionStorage.removeItem(UNLOCK_KEY); } catch (e) { /* ignore */ }
-        try { localStorage.removeItem(UNLOCK_KEY); } catch (e) { /* ignore */ }
-    }
-
-    async function sha256Hex(text) {
-        if (!window.crypto || !window.crypto.subtle) {
-            throw new Error(
-                'The password check needs a secure page. ' +
-                'Open the GitHub Pages URL or http://localhost.'
-            );
-        }
-        var buffer = await window.crypto.subtle.digest(
-            'SHA-256',
-            new TextEncoder().encode(text)
-        );
-        return Array.prototype.map.call(
-            new Uint8Array(buffer),
-            function (byte) {
-                return byte.toString(16).padStart(2, '0');
-            }
-        ).join('');
-    }
-
     function showLogin() {
         appView.hidden = true;
         loginView.hidden = false;
     }
 
-    function showApp() {
+    function showApp(user) {
         loginView.hidden = true;
         appView.hidden = false;
-        who.textContent = '@' + ADMIN_USER;
+        who.textContent = user.email;
     }
 
     async function onLogin(event) {
         event.preventDefault();
-        var user = loginUser.value.trim();
+        var email = loginEmail.value.trim();
         var password = loginPassword.value;
         loginError.textContent = '';
 
-        if (!user || !password) {
-            loginError.textContent = 'Enter the username and password.';
+        if (!email || !password) {
+            loginError.textContent = 'Enter your email and password.';
             return;
         }
 
         loginSubmit.disabled = true;
         try {
-            var hash = await sha256Hex(password);
-            if (user !== ADMIN_USER || hash !== PASSWORD_HASH) {
-                loginPassword.value = '';
-                loginPassword.focus();
-                loginError.textContent = 'Incorrect username or password.';
-                return;
-            }
-
-            setUnlocked(loginRemember.checked);
-            loginPassword.value = '';
-            showApp();
-            await startApp();
+            var persistence = loginRemember.checked
+                ? firebase.auth.Auth.Persistence.LOCAL
+                : firebase.auth.Auth.Persistence.SESSION;
+            await auth.setPersistence(persistence);
+            await auth.signInWithEmailAndPassword(email, password);
         } catch (error) {
-            loginError.textContent = error.message || 'Could not sign in.';
+            loginPassword.value = '';
+            loginPassword.focus();
+            var msg = 'Could not sign in.';
+            if (error.code === 'auth/invalid-credential' ||
+                error.code === 'auth/wrong-password' ||
+                error.code === 'auth/user-not-found') {
+                msg = 'Incorrect email or password.';
+            } else if (error.code === 'auth/too-many-requests') {
+                msg = 'Too many attempts. Try again later.';
+            } else if (error.message) {
+                msg = error.message;
+            }
+            loginError.textContent = msg;
         } finally {
             loginSubmit.disabled = false;
         }
@@ -380,24 +318,7 @@
         if (dirty && !window.confirm('You have unsaved changes. Sign out anyway?')) {
             return;
         }
-        clearUnlocked();
-        state = null;
-        loaded = false;
-        dirty = false;
-        pendingImage = null;
-        repoCache = null;
-        repoError = null;
-        loginPassword.value = '';
-        loginError.textContent = '';
-        setStatus('');
-        updateExportButton();
-        showLogin();
-    }
-
-    function resumeSession() {
-        if (!readUnlocked()) return;
-        showApp();
-        startApp();
+        auth.signOut();
     }
 
     /* =========================================================
@@ -1509,7 +1430,7 @@
     }
 
     /* =========================================================
-       Load content
+       Load content from Firestore
        ========================================================= */
     async function startApp() {
         loaded = false;
@@ -1525,23 +1446,32 @@
         syncTabs();
         updateExportButton();
 
-        setStatusBusy('Loading content…');
+        setStatusBusy('Loading content\u2026');
 
         try {
-            var response = await fetch(
-                '../data/content.json?t=' + Date.now(),
-                { cache: 'no-store' }
-            );
-            if (!response.ok) throw new Error('HTTP ' + response.status);
+            var doc = await db.collection('portfolio').doc('content').get();
+            var data;
 
-            var data = await response.json();
+            if (doc.exists) {
+                data = doc.data();
+            } else {
+                // First time: seed Firestore from local JSON
+                var response = await fetch(
+                    '../data/content.json?t=' + Date.now(),
+                    { cache: 'no-store' }
+                );
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                data = await response.json();
+                await db.collection('portfolio').doc('content').set(data);
+            }
+
             state = normalise(data);
             loaded = true;
             dirty = false;
 
             renderAll();
             updateExportButton();
-            setStatus('Loaded content. Edit and export the files when ready.');
+            setStatus('Content loaded. Make changes and click Save.');
         } catch (error) {
             loaded = false;
             updateExportButton();
@@ -1553,203 +1483,39 @@
             panels.profile.appendChild(errorCard(
                 'Content could not be loaded',
                 (error.message || 'Unknown error.') +
-                ' If you opened this file directly, start a local server instead ' +
-                '(python3 -m http.server) or use the GitHub Pages URL.',
+                ' Check your Firebase configuration and internet connection.',
                 function () { startApp(); }
             ));
         }
     }
 
     /* =========================================================
-       Export (manual publish)
+       Save to Firestore
        ========================================================= */
-    function buildExport() {
+    function onSave() {
+        if (!loaded || !state) return;
+
         var content = snapshot();
         if (pendingImage) content.profile.image = pendingImage.dataUrl;
 
-        var jsonText = JSON.stringify(content, null, 2) + '\n';
-        var jsText = '/* Auto-generated from data/content.json — do not edit by hand. */\n' +
-            'window.__CONTENT__ = ' + JSON.stringify(content, null, 2) + ';\n';
+        setStatusBusy('Saving\u2026');
+        exportBtn.disabled = true;
 
-        return {
-            content: content,
-            jsonText: jsonText,
-            jsText: jsText
-        };
-    }
-
-    function onExport() {
-        if (!loaded || !state) return;
-
-        var bundle = buildExport();
-
-        if (pendingImage) {
-            state.profile.image = pendingImage.dataUrl;
-            pendingImage = null;
-            renderProfile();
-        }
-
-        dirty = false;
-        updateExportButton();
-        setStatus('Export prepared — upload the two files to GitHub to publish.', 'warn');
-        showExportDialog(bundle);
-    }
-
-    function downloadText(name, text) {
-        var type = /\.json$/.test(name)
-            ? 'application/json'
-            : 'text/javascript';
-        var blob = new Blob([text], { type: type });
-        var url = URL.createObjectURL(blob);
-        var link = document.createElement('a');
-        link.href = url;
-        link.download = name;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(function () {
-            URL.revokeObjectURL(url);
-        }, 4000);
-    }
-
-    function flashButton(btn, message) {
-        var original = btn.textContent;
-        btn.textContent = message;
-        setTimeout(function () {
-            btn.textContent = original;
-        }, 1600);
-    }
-
-    function copyText(text, btn) {
-        function done(ok) {
-            if (btn) flashButton(btn, ok ? 'Copied!' : 'Press Ctrl+C');
-        }
-
-        function fallback() {
-            var area = document.createElement('textarea');
-            area.value = text;
-            area.style.position = 'fixed';
-            area.style.opacity = '0';
-            document.body.appendChild(area);
-            area.select();
-            try {
-                done(document.execCommand('copy'));
-            } catch (error) {
-                done(false);
-            }
-            area.remove();
-        }
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(
-                function () { done(true); },
-                fallback
-            );
-        } else {
-            fallback();
-        }
-    }
-
-    function exportStep(name, path, text) {
-        var step = el('div', 'export-step');
-
-        var head = el('div', 'export-step-head');
-        var title = el('div', 'export-step-title');
-        var icon = document.createElement('i');
-        icon.className = 'fa fa-file-code';
-        icon.setAttribute('aria-hidden', 'true');
-        title.appendChild(icon);
-        title.appendChild(el('code', null, path));
-        head.appendChild(title);
-
-        var actionsWrap = el('div', 'export-step-actions');
-        actionsWrap.appendChild(button('ghost', 'fa-download', 'Download', function () {
-            downloadText(name, text);
-        }));
-        var copyBtn = button('ghost', 'fa-copy', 'Copy', function () {
-            copyText(text, copyBtn);
-        });
-        actionsWrap.appendChild(copyBtn);
-
-        var edit = document.createElement('a');
-        edit.className = 'btn ghost';
-        edit.href = EDIT_BASE + path;
-        edit.target = '_blank';
-        edit.rel = 'noopener';
-        var editIcon = document.createElement('i');
-        editIcon.className = 'fa fa-arrow-up-right-from-square';
-        editIcon.setAttribute('aria-hidden', 'true');
-        edit.appendChild(editIcon);
-        edit.appendChild(document.createTextNode('Edit on GitHub'));
-        actionsWrap.appendChild(edit);
-
-        head.appendChild(actionsWrap);
-        step.appendChild(head);
-
-        var note = el('p');
-        note.appendChild(document.createTextNode(
-            'Open the GitHub link, select everything, paste the new contents, and commit to '
-        ));
-        note.appendChild(el('code', null, BRANCH));
-        note.appendChild(document.createTextNode(
-            '. Or download the file and upload it over the old one.'
-        ));
-        step.appendChild(note);
-
-        return step;
-    }
-
-    function showExportDialog(bundle) {
-        exportBody.textContent = '';
-
-        var intro = el('p', 'export-intro',
-            'This admin cannot write to GitHub. Download or copy both files, then ' +
-            'replace them in the repository. The public site updates after GitHub ' +
-            'Pages redeploys — usually within a minute.');
-        exportBody.appendChild(intro);
-
-        var downloadBoth = button('primary', 'fa-download', 'Download both files', function () {
-            downloadText('content.json', bundle.jsonText);
-            setTimeout(function () {
-                downloadText('content.js', bundle.jsText);
-            }, 300);
-        });
-        downloadBoth.style.marginBottom = '1rem';
-        exportBody.appendChild(downloadBoth);
-
-        exportBody.appendChild(exportStep('content.json', 'data/content.json', bundle.jsonText));
-        exportBody.appendChild(exportStep('content.js', 'data/content.js', bundle.jsText));
-
-        var note = el('div', 'export-note');
-        note.appendChild(el('strong', null, 'Photos: '));
-        note.appendChild(document.createTextNode(
-            'an uploaded portrait is embedded in content.json as a data URL, so ' +
-            'there is nothing else to upload. Keep the files small: the editor ' +
-            'already resizes images to ' + MAX_IMAGE + 'px.'
-        ));
-        exportBody.appendChild(note);
-
-        var security = el('div', 'export-note');
-        security.appendChild(el('strong', null, 'Reminder: '));
-        security.appendChild(document.createTextNode(
-            'the password on this page is a local lock only. Anyone can read the ' +
-            'page source, and this page has no permission to update GitHub by itself.'
-        ));
-        exportBody.appendChild(security);
-
-        if (typeof exportDialog.showModal === 'function') {
-            if (!exportDialog.open) exportDialog.showModal();
-        } else {
-            exportDialog.setAttribute('open', '');
-        }
-    }
-
-    function closeExportDialog() {
-        if (typeof exportDialog.close === 'function' && exportDialog.open) {
-            exportDialog.close();
-        } else {
-            exportDialog.removeAttribute('open');
-        }
+        db.collection('portfolio').doc('content').set(content)
+            .then(function () {
+                if (pendingImage) {
+                    state.profile.image = pendingImage.dataUrl;
+                    pendingImage = null;
+                    renderProfile();
+                }
+                dirty = false;
+                updateExportButton();
+                setStatus('Saved successfully!', 'success');
+            })
+            .catch(function (error) {
+                updateExportButton();
+                setStatus('Save failed: ' + (error.message || 'Unknown error'), 'error');
+            });
     }
 
     /* =========================================================
@@ -1757,13 +1523,8 @@
        ========================================================= */
     loginForm.addEventListener('submit', onLogin);
     logoutBtn.addEventListener('click', logout);
-    exportBtn.addEventListener('click', onExport);
+    exportBtn.addEventListener('click', onSave);
     tabs.addEventListener('click', onTabClick);
-    exportClose.addEventListener('click', closeExportDialog);
-
-    exportDialog.addEventListener('click', function (event) {
-        if (event.target === exportDialog) closeExportDialog();
-    });
 
     window.addEventListener('beforeunload', function (event) {
         if (!dirty) return;
@@ -1772,5 +1533,23 @@
     });
 
     updateExportButton();
-    resumeSession();
+
+    auth.onAuthStateChanged(function (user) {
+        if (user) {
+            showApp(user);
+            startApp();
+        } else {
+            state = null;
+            loaded = false;
+            dirty = false;
+            pendingImage = null;
+            repoCache = null;
+            repoError = null;
+            loginPassword.value = '';
+            loginError.textContent = '';
+            setStatus('');
+            updateExportButton();
+            showLogin();
+        }
+    });
 })();
